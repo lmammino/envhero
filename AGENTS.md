@@ -24,4 +24,4 @@
 - Never publish directly from a contributor branch and never add npm credentials to the repository.
 - Use Conventional Commit titles (`fix:`, `feat:`, or `feat!:`) so Release Please can calculate versions and changelogs.
 - Follow `RELEASING.md`; merge the generated Release Please PR to create the GitHub release and publish from `.github/workflows/publish.yml` using npm trusted publishing and GitHub OIDC.
-- Keep prereleases off the `latest` dist-tag. Release Please owns `package.json` version changes, `CHANGELOG.md`, and release tags.
+- Stable releases publish to `latest`; prereleases must use their explicit channel. Release Please owns `package.json` version changes, `CHANGELOG.md`, and release tags.

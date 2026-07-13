@@ -17,7 +17,7 @@ The `envhero` package on npm must have this trusted publisher:
 
 The workflow filename is case-sensitive and must be entered without `.github/workflows/`. The repository must remain public for npm provenance, and `package.json.repository.url` must continue to identify `lmammino/envhero` exactly.
 
-The npm registry requires every package to have a `latest` tag, so it cannot be removed. The initial name-claim release remains on `latest` until the first stable release. Prereleases publish with an explicit channel such as `alpha`; consumers should install them explicitly with `envhero@alpha`.
+Stable releases publish to `latest`. Prereleases publish with an explicit channel such as `alpha`; consumers must install them explicitly with a selector such as `envhero@alpha`.
 
 ## Preparing changes
 
@@ -44,8 +44,8 @@ Merge the Release Please PR. The resulting push to `main` will:
 
 Prerelease channels are derived from the version: `-alpha.*` publishes to `alpha`, `-beta.*` to `beta`, and `-rc.*` to `rc`. Only a stable version publishes to `latest`.
 
-## Moving from alpha to stable
+## Stable releases
 
-When the API is ready for `0.1.0`, force that version once using a `Release-As: 0.1.0` footer in a Conventional Commit. Remove `prerelease` and `prerelease-type` from `release-please-config.json` as part of the same change. Release Please then prepares the stable release PR; subsequent releases follow ordinary SemVer.
+Release Please is configured for stable SemVer releases. A `fix:` change increments the patch version, a `feat:` change increments the minor version, and a breaking change increments the major version. Use a `Release-As: x.y.z` Conventional Commit footer only when a specific version must be requested explicitly.
 
 Trusted publishing requires a GitHub-hosted runner, `id-token: write`, Node.js 22.14 or newer, and npm 11.5.1 or newer. The publish job uses the pinned Node.js 24 toolchain and receives provenance automatically.
