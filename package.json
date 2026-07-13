@@ -1,6 +1,6 @@
 {
   "name": "envhero",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0",
   "description": "A tiny but mighty Node.js package to make it easy to require and parse environment variables",
   "license": "MIT",
   "author": "Luciano Mammino",
