@@ -3,7 +3,7 @@
 
 **A tiny but mighty Node.js package to make it easy to require and parse environment variables**
 
-[![npm alpha version](https://img.shields.io/npm/v/envhero/alpha?color=7c3aed&label=npm%20alpha)](https://www.npmjs.com/package/envhero)
+[![npm version](https://img.shields.io/npm/v/envhero?color=7c3aed)](https://www.npmjs.com/package/envhero)
 [![CI](https://github.com/lmammino/envhero/actions/workflows/ci.yml/badge.svg)](https://github.com/lmammino/envhero/actions/workflows/ci.yml)
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-f59e0b)](https://www.npmjs.com/package/envhero)
 [![MIT licensed](https://img.shields.io/badge/license-MIT-2563eb)](./LICENSE)
@@ -12,22 +12,20 @@
 
 </div>
 
-> 🧪 **Early alpha:** the cape is still being tailored. The API is not stable yet and may change between prereleases.
-
 `envhero` is intentionally simple and has **zero runtime dependencies**. Its job is to check your configuration as early as possible—ideally during your application's or Lambda's initialization phase—so missing or malformed environment variables fail fast, before any real work begins. 🦸
 
 ## ⚡ Install
 
 ```bash
-npm install envhero@alpha
+npm install envhero
 ```
 
 The package is available from the npm registry, so you can install it with pnpm, Yarn, Bun, or any other npm-compatible package manager:
 
 ```bash
-pnpm add envhero@alpha
-yarn add envhero@alpha
-bun add envhero@alpha
+pnpm add envhero
+yarn add envhero
+bun add envhero
 ```
 
 `envhero` requires Node.js 24 or newer and is ESM-only.
