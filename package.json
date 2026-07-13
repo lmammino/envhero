@@ -1,0 +1,41 @@
+{
+  "name": "envhero",
+  "version": "0.0.0-alpha",
+  "description": "Tiny, typed helpers for reading environment variables.",
+  "license": "MIT",
+  "author": "Luciano Mammino",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build",
+    "check:publish": "npm pack --dry-run"
+  },
+  "keywords": [
+    "env",
+    "environment",
+    "environment-variables",
+    "config",
+    "typescript"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}
