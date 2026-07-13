@@ -48,4 +48,6 @@ Prerelease channels are derived from the version: `-alpha.*` publishes to `alpha
 
 Release Please is configured for stable SemVer releases. A `fix:` change increments the patch version, a `feat:` change increments the minor version, and a breaking change increments the major version. Use a `Release-As: x.y.z` Conventional Commit footer only when a specific version must be requested explicitly.
 
+Release tags use the `v<version>` format without a package-name prefix—for example, `v0.1.0`. This must remain aligned with the tag validation in `.github/workflows/publish.yml`.
+
 Trusted publishing requires a GitHub-hosted runner, `id-token: write`, Node.js 22.14 or newer, and npm 11.5.1 or newer. The publish job uses the pinned Node.js 24 toolchain and receives provenance automatically.
