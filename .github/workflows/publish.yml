@@ -1,0 +1,136 @@
+name: Publish package
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - name: Install pinned toolchain with mise
+        uses: jdx/mise-action@v3
+        with:
+          cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run quality gates
+        run: pnpm check
+      - name: Validate release and resolve npm tag
+        id: release
+        env:
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+
+          if [[ "$RELEASE_TAG" != "v$version" ]]; then
+            echo "Release tag $RELEASE_TAG does not match package version $version" >&2
+            exit 1
+          fi
+
+          if [[ "$version" == *-* ]]; then
+            if [[ "$IS_PRERELEASE" != "true" ]]; then
+              echo "Prerelease version $version must use a GitHub prerelease" >&2
+              exit 1
+            fi
+            dist_tag="${version#*-}"
+            dist_tag="${dist_tag%%.*}"
+          else
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              echo "Stable version $version cannot use a GitHub prerelease" >&2
+              exit 1
+            fi
+            dist_tag="latest"
+          fi
+
+          case "$dist_tag" in
+            alpha|beta|rc|latest) ;;
+            *)
+              echo "Unsupported npm dist-tag: $dist_tag" >&2
+              exit 1
+              ;;
+          esac
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$dist_tag" >> "$GITHUB_OUTPUT"
+      - name: Ensure version is not already published
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if npm view "envhero@$VERSION" version --registry=https://registry.npmjs.org/ >/dev/null 2>&1; then
+            echo "envhero@$VERSION is already published" >&2
+            exit 1
+          fi
+      - name: Publish with npm trusted publishing
+        env:
+          DIST_TAG: ${{ steps.release.outputs.dist_tag }}
+        run: npm publish --access public --tag "$DIST_TAG" --registry=https://registry.npmjs.org/
+      - name: Verify registry metadata
+        env:
+          DIST_TAG: ${{ steps.release.outputs.dist_tag }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          published_version=""
+
+          for attempt in {1..10}; do
+            published_version="$(npm view "envhero@$VERSION" version --registry=https://registry.npmjs.org/ 2>/dev/null || true)"
+            if [[ "$published_version" == "$VERSION" ]]; then
+              break
+            fi
+            sleep 3
+          done
+
+          if [[ "$published_version" != "$VERSION" ]]; then
+            echo "Registry did not expose envhero@$VERSION after publication" >&2
+            exit 1
+          fi
+
+          tagged_version="$(npm view "envhero" "dist-tags.$DIST_TAG" --registry=https://registry.npmjs.org/)"
+          if [[ "$tagged_version" != "$VERSION" ]]; then
+            echo "npm tag $DIST_TAG points to $tagged_version instead of $VERSION" >&2
+            exit 1
+          fi
+
+          if [[ "$DIST_TAG" != "latest" ]]; then
+            latest_version="$(npm view envhero dist-tags.latest --registry=https://registry.npmjs.org/ 2>/dev/null || true)"
+            if [[ "$latest_version" == "$VERSION" ]]; then
+              echo "Prerelease $VERSION was unexpectedly assigned to latest" >&2
+              exit 1
+            fi
+          fi
+      - name: Smoke-test registry installation
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          smoke_dir="$(mktemp -d)"
+          cd "$smoke_dir"
+          npm init -y >/dev/null
+          npm install "envhero@$VERSION" --registry=https://registry.npmjs.org/
+          node --input-type=module -e "
+            import { envBool, envInt, envStr, envStrList, MissingEnvError } from 'envhero'
+            process.env.ENVHERO_SMOKE = 'works'
+            if (envStr('ENVHERO_SMOKE') !== 'works') throw new Error('envStr failed')
+            if (envInt('ENVHERO_PORT', 3000) !== 3000) throw new Error('envInt failed')
+            if (envStrList('ENVHERO_LIST', ['hero'])[0] !== 'hero') throw new Error('envStrList failed')
+            if (envBool('ENVHERO_BOOL', true) !== true) throw new Error('envBool failed')
+            try {
+              envStr('ENVHERO_MISSING')
+              throw new Error('Expected MissingEnvError')
+            } catch (error) {
+              if (!(error instanceof MissingEnvError)) throw error
+            }
+            console.log('envhero registry smoke test passed')
+          "

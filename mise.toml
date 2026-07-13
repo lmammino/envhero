@@ -1,0 +1,18 @@
+[settings]
+lockfile = true
+
+[tools]
+node = "24.13.0"
+pnpm = "10.33.0"
+lefthook = "2.1.10"
+
+[tasks.install]
+description = "Install the project dependencies"
+run = """
+pnpm install
+lefthook install
+"""
+
+[tasks.check]
+description = "Run the complete local verification suite"
+run = "pnpm check"

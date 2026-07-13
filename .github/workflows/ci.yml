@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node:
+          - '24'
+          - '26'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install toolchain with mise
+        uses: jdx/mise-action@v3
+        with:
+          tool_versions: |
+            node ${{ matrix.node }}
+            pnpm 10.33.0
+          cache: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run quality gates
+        run: pnpm check

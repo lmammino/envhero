@@ -1,13 +1,22 @@
 {
   "name": "envhero",
-  "version": "0.0.0-alpha",
-  "description": "Tiny, typed helpers for reading environment variables.",
+  "version": "0.1.0-alpha.0",
+  "description": "A tiny but mighty Node.js package to make it easy to require and parse environment variables",
   "license": "MIT",
   "author": "Luciano Mammino",
   "type": "module",
-  "engines": {
-    "node": ">=20"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lmammino/envhero.git"
   },
+  "homepage": "https://github.com/lmammino/envhero#readme",
+  "bugs": {
+    "url": "https://github.com/lmammino/envhero/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.33.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -22,10 +31,23 @@
     "LICENSE"
   ],
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "tag": "alpha"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepublishOnly": "npm run build",
-    "check:publish": "npm pack --dry-run"
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "quality": "biome check .",
+    "test:runtime": "node --test test/*.test.mjs",
+    "test:types": "tsc -p test/tsconfig.json --noEmit",
+    "test": "pnpm run build && pnpm run test:runtime && pnpm run test:types",
+    "check:publish": "npm pack --dry-run",
+    "check": "pnpm run quality && pnpm run test && pnpm run check:publish",
+    "prepublishOnly": "pnpm run check"
   },
   "keywords": [
     "env",
@@ -35,6 +57,7 @@
     "typescript"
   ],
   "devDependencies": {
+    "@biomejs/biome": "2.5.3",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2"
   }
