@@ -91,6 +91,33 @@ The error thrown when a required variable is missing or a required parse fails. 
 - **Be predictable.** A handful of typed helpers with explicit defaults and clear failure behavior.
 - **Work brilliantly in Lambdas.** Put configuration at module scope so a cold start catches deployment mistakes immediately.
 
+## 🙅 Not in the box (by design)
+
+Because `envhero` aims for simplicity, a few things are deliberately out of scope. They are all easy to express with plain JavaScript, so the library stays tiny and predictable.
+
+### Optional variables
+
+Every helper models a variable that is required or has a default. If a variable is genuinely optional, you don't need a library at all:
+
+```ts
+const region = process.env.AWS_REGION ?? undefined
+```
+
+### Mapping and additional validation
+
+If you need to transform a value or validate it beyond presence and basic shape, compose an `envhero` helper with a few lines of plain code—for example, in an immediately invoked function:
+
+```ts
+import { envStr } from 'envhero'
+
+const serviceUrl = (() => {
+  const raw = envStr('SERVICE_URL')
+  return new URL(raw) // still fails fast if the value is not a valid URL
+})()
+```
+
+When your configuration calls for full schema validation, coercion, or cross-field rules, reach for a dedicated library such as zod—see [validating environment variables with zod](https://nodejsdesignpatterns.com/blog/nodejs-environment-variables/#validation-with-zod).
+
 ## 🛠️ Contributing
 
 The development environment is reproducible with [mise](https://mise.jdx.dev/) and uses pnpm:
