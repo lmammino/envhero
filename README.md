@@ -100,7 +100,9 @@ Because `envhero` aims for simplicity, a few things are deliberately out of scop
 Every helper models a variable that is required or has a default. If a variable is genuinely optional, you don't need a library at all:
 
 ```ts
-const region = process.env.AWS_REGION ?? undefined
+// `||` also coerces '' (an empty string) to undefined,
+// consistent with how envhero treats empty values as unset
+const region = process.env.AWS_REGION || undefined
 ```
 
 ### Mapping and additional validation
@@ -116,7 +118,9 @@ const serviceUrl = (() => {
 })()
 ```
 
-When your configuration calls for full schema validation, coercion, or cross-field rules, reach for a dedicated library such as zod—see [validating environment variables with zod](https://nodejsdesignpatterns.com/blog/nodejs-environment-variables/#validation-with-zod).
+Aren't closures and IIFEs (immediately invoked function expressions) very handy? Yes, they are indeed!
+
+When your configuration calls for full schema validation, coercion, or cross-field rules, reach for a dedicated library such as `zod` [see here: Validating environment variables with zod](https://nodejsdesignpatterns.com/blog/nodejs-environment-variables/#validation-with-zod).
 
 ## 🛠️ Contributing
 
